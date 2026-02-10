@@ -16,9 +16,9 @@ class AppConfig {
   // 구글 설정
   // ============================================
 
-  /// Google Cloud Console > OAuth 2.0 Client ID (iOS용)
+  /// Google Cloud Console > OAuth 2.0 Client ID (iOS 키)
   static const String googleClientIdIOS = 'YOUR_GOOGLE_CLIENT_ID_IOS';
 
-  /// Google Cloud Console > OAuth 2.0 Client ID (웹용)
+  /// Google Cloud Console > OAuth 2.0 Client ID (브라우저 키)
   static const String googleClientIdWeb = 'YOUR_GOOGLE_CLIENT_ID_WEB';
 }

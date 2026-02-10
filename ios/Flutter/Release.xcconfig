@@ -1,2 +1,6 @@
-#include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"
 #include "Generated.xcconfig"
+
+// Xcode 26: Explicitly Built Modules 비활성화 (Flutter 모듈 호환성 이슈)
+SWIFT_ENABLE_EXPLICIT_MODULES = NO
+_EXPERIMENTAL_SWIFT_EXPLICIT_MODULES = NO
+CLANG_ENABLE_EXPLICITLY_BUILT_MODULES = NO

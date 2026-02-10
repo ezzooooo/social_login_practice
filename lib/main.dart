@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart'
     as kakao;
+import 'package:social_login_practice/firebase_options.dart';
 
 import 'config/app_config.dart';
 import 'screens/firebase_login_screen.dart';
@@ -23,7 +24,9 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // 2. Firebase 초기화
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
   // 3. Google Sign-In 초기화 (v7.x 필수!)
   //    clientId는 iOS에서 필요합니다.

@@ -137,7 +137,9 @@ class _FirebaseLoginScreenState extends State<FirebaseLoginScreen> {
         // StreamBuilder가 자동으로 홈 화면을 표시합니다
       }
     } catch (e) {
+      print('GoogleSignInException: ${e.toString()}');
       if (mounted) {
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('구글 로그인 실패: $e')),
         );

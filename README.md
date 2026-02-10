@@ -141,14 +141,61 @@ https://YOUR-FIREBASE-PROJECT-ID.firebaseapp.com/__/auth/handler
 5. Firebase 프로젝트 선택 → 플랫폼 선택 (Android, iOS)
 6. 자동으로 `firebase_options.dart` 파일이 생성됩니다!
 
-### 2-3. Firebase Authentication - 구글 로그인 활성화
+### 2-3. Android SHA-1 디버그 지문 등록 (중요!)
+
+Google 로그인이 Android에서 작동하려면 **SHA-1 디버그 지문**을 Firebase에 등록해야 합니다.
+
+**1) SHA-1 지문 확인:**
+
+```bash
+# Mac/Linux
+keytool -exportcert -alias androiddebugkey -keystore ~/.android/debug.keystore -storepass android -keypass android | openssl dgst -sha1 | awk '{print $NF}' | sed 's/\(..\)/\1:/g; s/:$//' | tr 'a-f' 'A-F'
+
+# Windows
+keytool -exportcert -alias androiddebugkey -keystore %USERPROFILE%\.android\debug.keystore -storepass android -keypass android | openssl dgst -sha1
+```
+
+> 출력 형태: `87:89:FF:B6:16:4C:D7:E4:64:4E:B7:40:BF:53:9C:0F:98:6E:BC:25`
+
+**2) Firebase Console에 등록:**
+
+1. [Firebase 콘솔](https://console.firebase.google.com/) → 프로젝트 선택
+2. **프로젝트 설정** (톱니바퀴 아이콘) → **일반** 탭
+3. **내 앱** 섹션에서 Android 앱 클릭
+4. **디지털 지문 추가** 클릭 → 위에서 확인한 SHA-1 값 입력 → **저장**
+
+**3) `google-services.json` 다시 다운로드:**
+
+> SHA-1 등록 후 반드시 다시 다운로드해야 합니다!
+
+1. 같은 페이지(**프로젝트 설정 > 일반**)에서 `google-services.json` **다운로드** 클릭
+2. 다운받은 파일을 `android/app/google-services.json`에 **덮어쓰기**
+
+> 다시 받은 파일의 `oauth_client` 배열에 Client ID가 채워져 있어야 정상입니다.
+> 비어있다면(`"oauth_client": []`) SHA-1 등록이 안 된 것이니 다시 확인하세요.
+
+### 2-4. Firebase Authentication - 구글 로그인 활성화
 
 1. Firebase 콘솔 → **[빌드]** → **[Authentication]** → **[시작하기]**
 2. **[Sign-in method]** 탭
 3. **Google** 제공업체 활성화:
    - 프로젝트 지원 이메일 선택 → **저장**
 
-### 2-4. Firebase Authentication - 카카오 OIDC 설정
+### 2-5. 설정 파일 다시 다운로드 (중요!)
+
+> Google 로그인을 활성화하면 OAuth 클라이언트가 자동 생성됩니다.
+> **반드시 설정 파일을 다시 다운로드**해야 OAuth 정보가 포함됩니다!
+
+Firebase 콘솔 → **프로젝트 설정** (톱니바퀴) → **일반** 탭에서:
+
+**Android:** `google-services.json` 다시 다운로드 → `android/app/`에 덮어쓰기
+- `oauth_client` 배열에 Client ID가 채워져 있어야 정상
+
+**iOS:** `GoogleService-Info.plist` 다시 다운로드 → `ios/Runner/`에 덮어쓰기
+- `CLIENT_ID`와 `REVERSED_CLIENT_ID` 항목이 포함되어 있어야 정상
+- `REVERSED_CLIENT_ID` 값은 STEP 3-5에서 iOS URL Scheme 등록에 사용합니다
+
+### 2-6. Firebase Authentication - 카카오 OIDC 설정
 
 1. Firebase 콘솔 → **[빌드]** → **Authentication** → **Sign-in method**
 2. **[새 제공업체 추가]** → **OpenID Connect** 선택
@@ -202,7 +249,24 @@ await Firebase.initializeApp(
 );
 ```
 
-### 3-3. Android 설정: 카카오 Redirect URI
+### 3-3. Android 설정: google-services 플러그인 활성화 (중요!)
+
+`android/app/build.gradle.kts`를 열고 `google-services` 플러그인이 활성화되어 있는지 확인하세요:
+
+```kotlin
+plugins {
+    id("com.android.application")
+    id("kotlin-android")
+    id("dev.flutter.flutter-gradle-plugin")
+    id("com.google.gms.google-services")  // ← 이 줄이 있어야 합니다!
+}
+```
+
+> `flutterfire configure`를 실행하면 `google-services.json` 파일이 자동 생성되지만,
+> 이 플러그인이 활성화되어 있어야 Android에서 해당 파일을 읽을 수 있습니다.
+> 주석 처리(`//`)되어 있다면 반드시 주석을 제거하세요!
+
+### 3-4. Android 설정: 카카오 Redirect URI
 
 `android/app/src/main/AndroidManifest.xml`에서 `{YOUR_KAKAO_NATIVE_APP_KEY}` 부분을 실제 키로 교체:
 
@@ -219,18 +283,35 @@ await Firebase.initializeApp(
 
 > 주의: `kakao` 뒤에 공백 없이 바로 키를 붙이세요!
 
-### 3-4. iOS 설정: 카카오 URL Scheme
+### 3-5. iOS 설정: URL Scheme (카카오 + 구글)
 
-`ios/Runner/Info.plist`에서 `{YOUR_KAKAO_NATIVE_APP_KEY}` 부분을 실제 키로 교체:
+`ios/Runner/Info.plist`의 `CFBundleURLTypes`에 **카카오**와 **구글** 두 가지 URL Scheme이 등록되어야 합니다.
+
+**카카오:** `{YOUR_KAKAO_NATIVE_APP_KEY}` 부분을 실제 키로 교체:
 
 ```xml
 <string>kakao{YOUR_KAKAO_NATIVE_APP_KEY}</string>
 ```
 
-예시: 네이티브 앱 키가 `abc123def456`이라면:
+**구글 (중요!):** Google Cloud Console에서 iOS 클라이언트 ID를 확인하고, **reversed client ID**를 URL Scheme에 추가해야 합니다.
+
+> iOS 클라이언트 ID가 `330222996234-abcdefg.apps.googleusercontent.com`이라면,
+> URL Scheme은 `com.googleusercontent.apps.330222996234-abcdefg`입니다.
+
 ```xml
-<string>kakaoabc123def456</string>
+<dict>
+    <key>CFBundleTypeRole</key>
+    <string>Editor</string>
+    <key>CFBundleURLName</key>
+    <string>google-sign-in</string>
+    <key>CFBundleURLSchemes</key>
+    <array>
+        <string>com.googleusercontent.apps.{YOUR_IOS_CLIENT_ID 숫자부분}</string>
+    </array>
+</dict>
 ```
+
+> `GoogleService-Info.plist`의 `REVERSED_CLIENT_ID` 값을 그대로 복사해서 넣으면 됩니다.
 
 ---
 
@@ -244,7 +325,6 @@ flutter pub get
 flutter run
 
 # 2. 실행 (iOS - Mac에서만)
-cd ios && pod install && cd ..
 flutter run
 ```
 
@@ -259,6 +339,16 @@ flutter run
 ---
 
 ## 자주 발생하는 에러와 해결법
+
+### "GoogleSignInException: canceled - [16] Account reauth failed"
+- **원인 1**: Firebase에 SHA-1 디버그 지문이 등록되지 않아 `google-services.json`의 `oauth_client`가 비어있음
+- **해결 1**: STEP 2-3을 따라 SHA-1 등록 후 `google-services.json` 다시 다운로드
+- **원인 2**: `google-services` 플러그인이 비활성화되어 Android에서 `google-services.json`을 읽지 못함
+- **해결 2**: `android/app/build.gradle.kts`에서 `id("com.google.gms.google-services")`가 주석 처리되어 있지 않은지 확인 (STEP 3-3 참고)
+
+### "Your app is missing support for the following URL schemes" (iOS)
+- **원인**: iOS에서 Google Sign-In에 필요한 reversed client ID URL Scheme이 `Info.plist`에 없음
+- **해결**: `GoogleService-Info.plist`의 `REVERSED_CLIENT_ID` 값을 `Info.plist`의 `CFBundleURLSchemes`에 추가 (STEP 3-5 참고)
 
 ### "PlatformException(sign_in_failed, ...)"
 - **원인**: Google OAuth 설정이 잘못됨

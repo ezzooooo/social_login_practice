@@ -67,6 +67,7 @@ class FirebaseGoogleAuthService {
       // 이 시점부터 "우리 서비스(Firebase)에 로그인 완료" 상태!
       return await _auth.signInWithCredential(credential);
     } on GoogleSignInException catch (e) {
+      print('GoogleSignInException: ${e.code} - ${e.description}');
       // 사용자가 로그인을 취소한 경우
       if (e.code == GoogleSignInExceptionCode.canceled) {
         return null;

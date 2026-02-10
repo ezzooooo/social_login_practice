@@ -52,6 +52,7 @@
 	<!-- TODO: YOUR_KAKAO_NATIVE_APP_KEY를 실제 키로 교체하세요 -->
 	<key>CFBundleURLTypes</key>
 	<array>
+		<!-- 카카오 로그인 URL Scheme -->
 		<dict>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
@@ -59,9 +60,22 @@
 			<string>kakao-login</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<!-- "kakao{NATIVE_APP_KEY}" 형태 -->
-				<!-- 예: kakao1234567890abcdef -->
 				<string>kakao{YOUR_KAKAO_NATIVE_APP_KEY}</string>
+			</array>
+		</dict>
+		<!-- ============================================ -->
+		<!-- Google Sign-In: URL Scheme 설정              -->
+		<!-- ============================================ -->
+		<!-- GoogleService-Info.plist의 REVERSED_CLIENT_ID 값을 -->
+		<!-- 아래 {YOUR_REVERSED_CLIENT_ID} 자리에 붙여넣으세요 -->
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>google-sign-in</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>{YOUR_REVERSED_CLIENT_ID}</string>
 			</array>
 		</dict>
 	</array>
