@@ -1,0 +1,41 @@
+name: social_login_practice
+description: "Flutter 소셜 로그인(구글·카카오) 실습 프로젝트"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # ============================================
+  # 구글 로그인 SDK (3장)
+  # ============================================
+  google_sign_in: ^7.2.0
+
+  # ============================================
+  # Firebase (4장)
+  # ============================================
+  firebase_core: ^4.4.0
+  firebase_auth: ^6.1.4
+
+  # ============================================
+  # 카카오 로그인 SDK (3장)
+  # Flutter 3.22.0+, Dart 3.4.0+ 필요
+  # ============================================
+  kakao_flutter_sdk_user: ^1.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
