@@ -402,6 +402,63 @@ flutter run
 
 ---
 
+## 다른 Flutter 프로젝트에 적용하기
+
+이 프로젝트에서 해결한 iOS 빌드 이슈들은 다른 Flutter + Firebase 프로젝트에서도 동일하게 발생할 수 있습니다.
+
+### Xcode 26 + Flutter 호환성 (Explicitly Built Modules 오류)
+
+Xcode 26에서 `Unable to find module dependency: 'Flutter'` 에러가 발생하면:
+
+`ios/Flutter/Debug.xcconfig`와 `ios/Flutter/Release.xcconfig`에 아래 내용을 추가하세요:
+
+```
+SWIFT_ENABLE_EXPLICIT_MODULES = NO
+_EXPERIMENTAL_SWIFT_EXPLICIT_MODULES = NO
+CLANG_ENABLE_EXPLICITLY_BUILT_MODULES = NO
+```
+
+### CocoaPods → Swift Package Manager (SPM) 마이그레이션
+
+Flutter 3.38+ 에서는 SPM이 기본입니다. 기존 CocoaPods 프로젝트를 SPM으로 전환하려면:
+
+```bash
+# 1. CocoaPods 제거
+cd ios
+pod deintegrate
+rm -f Podfile Podfile.lock
+rm -rf Pods
+
+# 2. Flutter clean & rebuild
+cd ..
+flutter clean
+flutter pub get
+flutter build ios
+```
+
+> SPM 전환 후에도 CocoaPods 관련 빌드 에러가 나면, `ios/Runner.xcodeproj/project.pbxproj`에서
+> `[CP] Check Pods Manifest.lock` 빌드 페이즈가 남아있는지 확인하고 삭제하세요.
+
+### iOS Deployment Target 15.0 이상 설정
+
+Firebase SPM 패키지는 iOS 15.0 이상을 요구합니다. `Runner.xcodeproj/project.pbxproj`에서 `IPHONEOS_DEPLOYMENT_TARGET`을 `15.0`으로 변경하세요.
+
+Xcode에서: **Runner 프로젝트 > General > Minimum Deployments > iOS 15.0**
+
+### Flutter.xcframework 권한 오류 (Permission denied)
+
+`flutter build ios`에서 `Flutter.xcframework`에 대한 `Permission denied` 에러가 발생하면:
+
+```bash
+# Flutter 엔진 캐시 초기화
+sudo rm -rf ~/flutter/bin/cache/artifacts/engine/ios*
+flutter precache --ios
+```
+
+> Flutter SDK 경로는 `which flutter`로 확인하세요.
+
+---
+
 ## 참고 자료
 
 - [google_sign_in 패키지](https://pub.dev/packages/google_sign_in)
