@@ -9,6 +9,7 @@ class HomeScreen extends StatelessWidget {
   final String userName;
   final String userEmail;
   final String? userPhoto;
+  final String userUid;
   final VoidCallback onLogout;
 
   const HomeScreen({
@@ -16,6 +17,7 @@ class HomeScreen extends StatelessWidget {
     required this.userName,
     required this.userEmail,
     this.userPhoto,
+    required this.userUid,
     required this.onLogout,
   });
 
@@ -62,6 +64,8 @@ class HomeScreen extends StatelessWidget {
                     _InfoRow(label: '이름', value: userName),
                     const Divider(),
                     _InfoRow(label: '이메일', value: userEmail),
+                    const Divider(),
+                    _InfoRow(label: 'Firebase UID', value: userUid),
                     const Divider(),
                     const _InfoRow(label: '로그인 방식', value: 'Firebase'),
                   ],

@@ -44,6 +44,7 @@ class _FirebaseLoginScreenState extends State<FirebaseLoginScreen> {
               userName: user.displayName ?? '사용자',
               userEmail: user.email ?? '이메일 없음',
               userPhoto: user.photoURL,
+              userUid: user.uid,
               onLogout: _handleLogout,
             );
           }
